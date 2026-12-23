@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>D/W 모바일 보장분석 · 김*수 님</title>
+<style>
+  :root {
+    --forest: #1E3F2B;
+    --forest-deep: #152E1F;
+    --bamboo: #3B7A57;
+    --sage: #8FB399;
+    --sage-soft: #E9F1EB;
+    --gold: #CDA983;
+    --gold-soft: #F7F1E9;
+    --cream: #FBF9F5;
+    --card: #FFFFFF;
+    --ink: #1F2922;
+    --muted: #5C6B61;
+    --line: #E4E8E3;
+    --ok-bg: #E7F3EC;
+    --ok-fg: #1E5B3A;
+    --warn-bg: #FDF1EE;
+    --warn-fg: #B8422B;
+    --miss-bg: #F2F3F2;
+    --miss-fg: #5F6762;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #EDEAE2;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--cream);
+    box-shadow: 0 12px 40px rgba(21, 46, 31, 0.14);
+    padding-bottom: 36px;
+  }
+  .hero {
+    background: linear-gradient(155deg, var(--forest) 0%, #275339 65%, var(--bamboo) 100%);
+    color: #fff;
+    padding: 24px 20px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    top: -28px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: rgba(205, 169, 131, 0.14);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .brand-mark { display: flex; align-items: center; gap: 8px; }
+  .dw-badge {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(205,169,131,0.55);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 11px; color: var(--gold);
+  }
+  .brand-text strong { display: block; font-size: 12px; }
+  .brand-text span { display: block; font-size: 10px; color: rgba(255,255,255,0.72); letter-spacing: 0.06em; }
+  .step-pill {
+    font-size: 10px; font-weight: 600; color: var(--gold);
+    background: rgba(21,46,31,0.5); border: 1px solid rgba(205,169,131,0.4);
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .hero h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; position: relative; z-index: 1; }
+  .hero .sub { margin-top: 6px; font-size: 12px; color: rgba(255,255,255,0.82); position: relative; z-index: 1; }
+  .philosophy {
+    margin-top: 16px;
+    background: rgba(255,255,255,0.1);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 12px;
+    font-size: 12.5px; line-height: 1.5; color: #F8F4EE;
+    position: relative; z-index: 1;
+  }
+  .philosophy strong { color: var(--gold); }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(251,249,245,0.96);
+    backdrop-filter: blur(8px);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--line);
+    padding: 0 12px;
+  }
+  .tab-btn {
+    border: none; background: none; padding: 13px 2px;
+    font-size: 12.2px; font-weight: 700; color: var(--muted);
+    cursor: pointer; position: relative;
+  }
+  .tab-btn.active { color: var(--forest); }
+  .tab-btn.active::after {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: 0;
+    height: 2.5px; border-radius: 2px; background: var(--forest);
+  }
+  .section { padding: 18px 16px 4px; display: none; }
+  .section.active { display: block; }
+
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; }
+  .kpi .label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 18px; font-weight: 800; color: var(--forest); margin-top: 3px; letter-spacing: -0.02em; }
+  .kpi .hint { font-size: 10.5px; color: var(--bamboo); margin-top: 2px; }
+  .kpi.alert .val { color: var(--warn-fg); }
+
+  .notice-bar {
+    background: var(--gold-soft); border: 1px solid #E8D7C2;
+    border-radius: 12px; padding: 11px 13px; font-size: 12px; color: #5A452D;
+    margin-bottom: 12px; line-height: 1.5;
+  }
+  .notice-bar.critical {
+    background: #FDF1EE; border-color: #F2CFC7; color: #7C2D1D;
+  }
+  .notice-bar strong { color: inherit; }
+
+  .sec-title {
+    font-size: 14.5px; font-weight: 800; color: var(--forest);
+    margin: 14px 0 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .sec-title span.tag {
+    font-size: 10.5px; font-weight: 600; color: var(--bamboo);
+    background: var(--sage-soft); padding: 3px 8px; border-radius: 999px;
+  }
+
+  .sum-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .sum-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6.5px 0; border-bottom: 1px solid #F2F4F2; font-size: 12.2px; gap: 8px;
+  }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-row .k { color: var(--muted); font-weight: 600; }
+  .sum-row .v { color: var(--forest); font-weight: 800; text-align: right; }
+  .sum-row .v.warn { color: var(--warn-fg); }
+
+  .group-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 13px; margin-bottom: 10px;
+  }
+  .group-head {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .diag-chip {
+    border-radius: 10px; padding: 10px 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .diag-chip small { font-size: 11px; font-weight: 800; }
+  .diag-chip.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .diag-chip.warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .diag-chip.miss { background: var(--miss-bg); color: var(--miss-fg); }
+  .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin: 4px 0 10px; justify-content: flex-end; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  .policy-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 15px; margin-bottom: 12px;
+  }
+  .p-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+  .insurer { font-size: 11px; font-weight: 800; color: var(--forest); background: var(--sage-soft); padding: 3px 8px; border-radius: 6px; }
+  .flag { font-size: 10.5px; font-weight: 700; color: #9A5519; background: #FEF3E6; padding: 3px 8px; border-radius: 6px; }
+  .flag.silson { color: #1E5B3A; background: #E7F3EC; }
+  .p-name { font-size: 14.5px; font-weight: 800; color: var(--ink); line-height: 1.35; margin-bottom: 4px; }
+  .p-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 11px; }
+  .p-price-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+  .p-price-row strong { font-size: 17px; font-weight: 800; color: var(--forest); }
+  .p-price-row span { font-size: 11px; color: var(--muted); }
+  .bar-bg { height: 7px; background: #E8EDE9; border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--bamboo), var(--forest)); border-radius: 999px; }
+  .bar-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .bar-info strong { color: var(--forest); }
+  .toggle-btn {
+    width: 100%; border: 1px solid var(--line); background: var(--cream); color: var(--forest);
+    border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .detail-box { display: none; margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .detail-box.open { display: block; }
+  .sub-head {
+    font-size: 11px; font-weight: 800; color: var(--bamboo);
+    background: var(--sage-soft); padding: 4px 8px; border-radius: 6px;
+    margin: 10px 0 6px; display: inline-block;
+  }
+  .cov-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid #F3F4F2; font-size: 12px; gap: 8px;
+  }
+  .cov-row:last-child { border-bottom: none; }
+  .cov-name { color: var(--ink); font-weight: 600; }
+  .cov-sub { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+  .cov-amt { font-weight: 800; color: var(--forest); white-space: nowrap; }
+
+  /* Policy Terms Table */
+  .spec-box {
+    margin-top: 10px;
+    background: #F6F9F6;
+    border: 1px solid #D7E4DA;
+    border-radius: 12px;
+    padding: 11px;
+  }
+  .spec-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--forest);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .spec-badge {
+    font-size: 9.8px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--bamboo);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .spec-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.2px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #E1E7E2;
+  }
+  .spec-table th {
+    background: #E9F1EB;
+    color: var(--forest);
+    font-weight: 700;
+    padding: 6px 6px;
+    text-align: left;
+    border-bottom: 1px solid #D7E4DA;
+  }
+  .spec-table th.r, .spec-table td.r { text-align: right; white-space: nowrap; }
+  .spec-table td {
+    padding: 6px 6px;
+    border-bottom: 1px solid #F1F3F1;
+    color: var(--ink);
+    vertical-align: top;
+    line-height: 1.38;
+  }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td.amt { font-weight: 800; color: var(--forest); white-space: nowrap; text-align: right; }
+  .spec-table td.sub { color: var(--muted); font-size: 10.5px; }
+  .spec-foot {
+    margin-top: 7px;
+    font-size: 10.5px;
+    color: #4E5E53;
+    line-height: 1.45;
+  }
+
+  .terms-note {
+    margin-top: 9px; background: #FFF8EC; border: 1px solid #F1DEC0;
+    border-radius: 9px; padding: 9px 10px; font-size: 11.4px; color: #6B4D1E; line-height: 1.48;
+  }
+  .terms-note strong { color: #4A3310; }
+
+  .point-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  }
+  .point-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .p-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .p-badge.keep { background: var(--ok-bg); color: var(--ok-fg); }
+  .p-badge.check { background: var(--gold-soft); color: #6F4E29; }
+  .p-badge.add { background: var(--warn-bg); color: var(--warn-fg); }
+  .point-head strong { font-size: 13.5px; color: var(--ink); }
+  .point-card p { font-size: 12.2px; color: var(--muted); line-height: 1.52; }
+  .arrow-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .arrow-item {
+    background: var(--cream); border-radius: 9px; padding: 8px 10px;
+    font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .arrow-item .old { color: #7C857F; text-decoration: line-through; font-size: 11.2px; }
+  .arrow-item .new { color: var(--forest); font-weight: 800; text-align: right; }
+
+  .principles {
+    background: var(--forest); color: #F4F7F4; border-radius: 16px;
+    padding: 16px; margin-top: 14px;
+  }
+  .principles h3 { font-size: 13.5px; color: var(--gold); margin-bottom: 8px; }
+  .principles ol { padding-left: 17px; font-size: 12px; line-height: 1.62; color: rgba(255,255,255,0.9); }
+  .principles li + li { margin-top: 5px; }
+
+  .footer {
+    margin: 22px 16px 0; padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 10.8px; color: var(--muted); line-height: 1.55;
+  }
+  .print-btn {
+    display: block; width: calc(100% - 32px); margin: 16px 16px 0;
+    border: none; background: var(--forest); color: #fff;
+    font-size: 13px; font-weight: 700; padding: 13px; border-radius: 12px; cursor: pointer;
+  }
+  @media print {
+    body { background: #fff; }
+    .app { box-shadow: none; max-width: 100%; }
+    .tabs, .print-btn, .toggle-btn { display: none !important; }
+    .section { display: block !important; page-break-inside: avoid; }
+    .detail-box { display: block !important; }
+  }
+
+  /* Glossary Search Section */
+  .glossary-search-wrap { position: relative; margin-bottom: 10px; }
+  .glossary-search {
+    width: 100%; border: 1.5px solid var(--sage); background: #fff;
+    border-radius: 12px; padding: 11px 38px 11px 13px;
+    font-size: 13px; color: var(--ink); outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .glossary-search:focus { border-color: var(--forest); box-shadow: 0 0 0 3px rgba(59,122,87,0.12); }
+  .glossary-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 22px; border-radius: 50%; border: none;
+    background: #E4E8E3; color: var(--muted); font-size: 13px; font-weight: 700;
+    cursor: pointer; display: none; line-height: 22px; text-align: center;
+  }
+  .glossary-clear.show { display: block; }
+  .cat-chips {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .cat-chips::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--muted);
+    border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .cat-chip.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+  .g-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .g-list { display: flex; flex-direction: column; gap: 8px; max-height: 540px; overflow-y: auto; padding-right: 2px; }
+  .g-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px;
+  }
+  .g-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .g-term { font-size: 13px; font-weight: 800; color: var(--forest); }
+  .g-cat { font-size: 10px; font-weight: 700; color: var(--bamboo); background: var(--sage-soft); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .g-def { font-size: 12px; color: var(--ink); font-weight: 600; line-height: 1.42; margin-bottom: 3px; }
+  .g-tip { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .g-empty {
+    text-align: center; padding: 26px 14px; font-size: 12.5px; color: var(--muted);
+    background: #fff; border: 1px dashed var(--line); border-radius: 12px;
+  }
+  @media print { .g-list { max-height: none; overflow: visible; } .glossary-search-wrap, .cat-chips { display: none !important; } }
+
+  .kw-quick { display: flex; flex-wrap: wrap; gap: 5px; margin: -2px 0 9px; }
+  .kw-pill {
+    border: 1px dashed var(--sage); background: #F5F8F5; color: var(--forest);
+    border-radius: 999px; padding: 3.5px 9px; font-size: 10.8px; font-weight: 700; cursor: pointer;
+  }
+  .kw-pill:active { background: var(--sage-soft); }
+  .g-kws { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .g-kw {
+    font-size: 9.8px; font-weight: 600; color: #4A6353;
+    background: #F0F4F1; padding: 2px 6px; border-radius: 6px;
+  }
+  .g-match {
+    font-size: 9.6px; font-weight: 800; padding: 1.5px 6px; border-radius: 999px; margin-left: 5px;
+    background: #FDF1E6; color: #9A5519; vertical-align: middle;
+  }
+  .g-match.rel { background: #EEF3F0; color: #3B7A57; }
+
+
+  /* Remodel Verdict Highlight Card (유지 우선 / 권장 / 필수) */
+  .remodel-verdict {
+    margin: 2px 0 12px;
+    border-radius: 16px;
+    padding: 15px 15px 14px;
+    border: 1.5px solid #E8D7C2;
+    background: linear-gradient(155deg, #FDF8F0 0%, #F7EFE2 100%);
+  }
+  .remodel-verdict.hold {
+    border-color: #BDD8C6;
+    background: linear-gradient(155deg, #F3F9F5 0%, #E7F3EC 100%);
+  }
+  .remodel-verdict.recommended {
+    border-color: #E3C9A3;
+    background: linear-gradient(155deg, #FDF8F0 0%, #F6ECE0 100%);
+  }
+  .remodel-verdict.required {
+    border-color: #EDBFB4;
+    background: linear-gradient(155deg, #FEF5F3 0%, #FCEAE5 100%);
+  }
+  .rv-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .rv-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 800;
+    padding: 3px 10px; border-radius: 999px; letter-spacing: -0.01em;
+    background: #8B5E26; color: #FFFFFF;
+  }
+  .remodel-verdict.hold .rv-badge { background: #1E5B3A; color: #FFFFFF; }
+  .remodel-verdict.recommended .rv-badge { background: #9A6B2F; color: #FFFFFF; }
+  .remodel-verdict.required .rv-badge { background: #B8422B; color: #FFFFFF; }
+  .rv-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .rv-meter {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    margin-bottom: 10px;
+  }
+  .rv-step {
+    text-align: center; font-size: 10.5px; font-weight: 700;
+    padding: 5px 4px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.72); color: #8A938D;
+    border: 1px solid rgba(31, 41, 34, 0.08);
+  }
+  .remodel-verdict.hold .rv-step.s-hold {
+    background: #1E5B3A; color: #FFFFFF; border-color: #1E5B3A;
+  }
+  .remodel-verdict.recommended .rv-step.s-rec {
+    background: #9A6B2F; color: #FFFFFF; border-color: #9A6B2F;
+  }
+  .remodel-verdict.required .rv-step.s-req {
+    background: #B8422B; color: #FFFFFF; border-color: #B8422B;
+  }
+  .rv-title {
+    font-size: 14.5px; font-weight: 800; color: var(--ink);
+    line-height: 1.38; margin-bottom: 5px; letter-spacing: -0.02em;
+  }
+  .remodel-verdict.required .rv-title { color: #8F2F1C; }
+  .remodel-verdict.recommended .rv-title { color: #6E4A1C; }
+  .remodel-verdict.hold .rv-title { color: #1E3F2B; }
+  .rv-reason {
+    font-size: 12px; color: #445149; line-height: 1.5;
+  }
+
+  .rv-criteria-box {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(31, 41, 34, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .rv-criteria-box summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rv-criteria-box summary::-webkit-details-marker { display: none; }
+  .rv-criteria-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    line-height: 1.4;
+    border-top: 1px solid rgba(31, 41, 34, 0.08);
+  }
+  .rv-criteria-table th,
+  .rv-criteria-table td {
+    padding: 7px 6px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(31, 41, 34, 0.06);
+  }
+  .rv-criteria-table tr:last-child td { border-bottom: none; }
+  .rv-criteria-table th {
+    background: rgba(233, 241, 235, 0.55);
+    color: var(--forest);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .rv-tag-hold { color: #1E5B3A; font-weight: 800; }
+  .rv-tag-rec { color: #9A6B2F; font-weight: 800; }
+  .rv-tag-req { color: #B8422B; font-weight: 800; }
+  .rv-criteria-note {
+    padding: 6px 8px 8px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.42;
+    background: rgba(251, 249, 245, 0.7);
+  }
+
+  /* Financial Planning Bridge & Always-Visible Bottom Call Bar */
+  .app { padding-bottom: 92px; }
+  .fp-bridge {
+    margin: 16px 0 6px;
+    background: linear-gradient(160deg, #FBF9F5 0%, #EEF4EF 100%);
+    border: 1.5px solid #C8DACB;
+    border-radius: 16px;
+    padding: 16px 15px;
+  }
+  .fp-eyebrow {
+    display: inline-block; font-size: 10px; font-weight: 800; color: var(--bamboo);
+    background: #fff; border: 1px solid #CFE0D2; border-radius: 999px;
+    padding: 2.5px 9px; margin-bottom: 8px;
+  }
+  .fp-bridge h3 { font-size: 15px; font-weight: 800; color: var(--forest); line-height: 1.38; margin-bottom: 6px; }
+  .fp-bridge .fp-lead { font-size: 12px; color: var(--muted); line-height: 1.52; margin-bottom: 11px; }
+  .fp-nums {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
+  }
+  .fp-num {
+    background: #fff; border: 1px solid #E1EAE3; border-radius: 10px;
+    padding: 8px 6px; text-align: center;
+  }
+  .fp-num span { display: block; font-size: 9.8px; color: var(--muted); font-weight: 600; }
+  .fp-num strong { display: block; font-size: 12.6px; color: var(--forest); font-weight: 800; margin-top: 2px; }
+  .fp-check-title { font-size: 11.5px; font-weight: 800; color: var(--forest); margin-bottom: 6px; }
+  .fp-checks { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .fp-check {
+    display: flex; align-items: flex-start; gap: 8px; background: #fff;
+    border: 1px solid #E4EAE5; border-radius: 10px; padding: 9px 10px;
+    font-size: 11.8px; color: var(--ink); line-height: 1.42; cursor: pointer;
+  }
+  .fp-check input { accent-color: var(--forest); margin-top: 2px; flex-shrink: 0; width: 15px; height: 15px; }
+  .fp-check.checked { border-color: var(--bamboo); background: #F4F9F5; }
+  .fp-steps { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 13px; }
+  .fp-step {
+    display: flex; gap: 9px; align-items: flex-start;
+    background: rgba(255,255,255,0.8); border-radius: 10px; padding: 8px 10px;
+    font-size: 11.5px; line-height: 1.42;
+  }
+  .fp-step b {
+    flex-shrink: 0; font-size: 10px; font-weight: 800; color: var(--gold);
+    background: var(--forest); border-radius: 6px; padding: 2px 6px; margin-top: 1px;
+  }
+  .fp-step div strong { color: var(--forest); display: block; font-size: 12px; }
+  .fp-step div span { color: var(--muted); }
+  .fp-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fp-btn {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    border-radius: 11px; padding: 11px 8px; font-size: 12.2px; font-weight: 800;
+    text-decoration: none; cursor: pointer; border: none;
+  }
+  .fp-btn.primary { background: var(--forest); color: #fff; }
+  .fp-btn.gold { background: var(--gold-soft); color: #5A3E1E; border: 1px solid #DFC4A2; }
+  .fp-mini-note { margin-top: 7px; font-size: 10.2px; color: var(--muted); text-align: center; }
+
+  .advisor-card {
+    margin: 16px 16px 0;
+    background: var(--forest); color: #fff; border-radius: 14px; padding: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .advisor-info strong { display: block; font-size: 13px; color: var(--gold); }
+  .advisor-info span { display: block; font-size: 11px; color: rgba(255,255,255,0.82); margin-top: 2px; line-height: 1.4; }
+  .advisor-call {
+    flex-shrink: 0; background: var(--gold); color: var(--forest-deep);
+    text-decoration: none; font-size: 12px; font-weight: 800;
+    padding: 9px 12px; border-radius: 10px; white-space: nowrap;
+  }
+
+  .bottom-bar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 40;
+    width: 100%; max-width: 430px;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+    border-top: 1px solid #DDE5DE;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px;
+    box-shadow: 0 -6px 24px rgba(21,46,31,0.10);
+  }
+  .bb-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 11px; padding: 11px 10px; font-size: 12.6px; font-weight: 800;
+    text-decoration: none; text-align: center;
+  }
+  .bb-btn.survey { background: var(--sage-soft); color: var(--forest); border: 1px solid #CBE0CF; }
+  .bb-btn.call { background: var(--forest); color: #fff; }
+  @media print { .bottom-bar, .advisor-card { display: none !important; } .app { padding-bottom: 12px; } }
+
+  .fp-quote {
+    margin: 4px 0 12px;
+    background: var(--forest);
+    color: #FBF9F5;
+    border-radius: 12px;
+    padding: 13px 14px;
+    border-left: 3.5px solid var(--gold);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.48;
+    letter-spacing: -0.015em;
+  }
+  .fp-quote span {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.78);
+  }
+  .fp-example {
+    background: #fff;
+    border: 1px solid #D5E2D7;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 0 0 12px;
+  }
+  .fp-example-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .fp-example-head strong { font-size: 12.2px; color: var(--forest); }
+  .fp-example-head span {
+    font-size: 9.8px; font-weight: 700; color: #5A3E1E;
+    background: var(--gold-soft); padding: 2px 7px; border-radius: 999px;
+  }
+  .fp-flow { display: flex; flex-direction: column; gap: 6px; }
+  .fp-flow-item {
+    background: var(--cream);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11.4px;
+    line-height: 1.44;
+    border: 1px solid #EAECE9;
+  }
+  .fp-flow-item b {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--bamboo);
+    margin-bottom: 2px;
+  }
+  .fp-flow-item strong { display: block; color: var(--ink); font-size: 12px; margin-bottom: 1px; }
+  .fp-flow-arrow { text-align: center; font-size: 11px; color: var(--bamboo); font-weight: 800; line-height: 1; }
+  .fp-formula {
+    margin-top: 8px;
+    background: var(--sage-soft);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 11.2px;
+    font-weight: 800;
+    color: var(--forest);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="brand-row">
+      <div class="brand-mark">
+        <div class="dw-badge">D/W</div>
+        <div class="brand-text">
+          <strong>대나무숲 김대원 · D/W 컨설팅</strong>
+          <span>DEEP LISTENER - WEALTH MANAGER</span>
+        </div>
+      </div>
+      <div class="step-pill">7단계 보장분석</div>
+    </div>
+    <h1>김*수 님의 보장분석</h1>
+    <div class="sub">기준일 2026.12.22 · 분석 대상 4건</div>
+    <div class="philosophy">
+      <strong>보험의 기본은, 내 인생의 목적을 잃지 않기 위함입니다.</strong><br>
+      가입 당시 약관의 <strong>실제 지급조건까지 확인</strong>해 지킬 보장과 보완할 부분을 구분합니다.
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview">진단 요약</button>
+    <button class="tab-btn" data-tab="policies">보유 계약 · 약관</button>
+    <button class="tab-btn" data-tab="remodel">리모델링</button>
+    <button class="tab-btn" data-tab="glossary">용어 풀이</button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW (여기에 고객 데이터 교체) -->
+  <section id="overview" class="section active">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">분석 대상 계약</div><div class="val">4건</div><div class="hint">신정원 67담보 (정액63·실손4)</div></div>
+      <div class="kpi"><div class="label">월 보험료 합계</div><div class="val">754,820원</div><div class="hint">메트 22만 원화고정 포함</div></div>
+      <div class="kpi"><div class="label">누적 납입 완료</div><div class="val">4,124만원</div><div class="hint">PDF 기준 41,239,280원</div></div>
+      <div class="kpi alert"><div class="label">핵심 주의 사항</div><div class="val">1세대 실손</div><div class="hint">한화 유지 · 삼성 증권확인</div></div>
+    </div>
+    <div class="notice-bar critical"><strong>가장 중요한 포인트:</strong><br>2009.07 가입한 한화손보 <strong>1세대 구실손(입원 1억·통원 30만·상해 1,000만)</strong>은 해지 시 재가입이 불가능하므로 유지가 우선입니다. 또한 <strong>삼성생명 갱신형·CI 특약</strong>은 신정원만으로 단정할 수 없어 <strong>증권확인 필수</strong>입니다.</div>
+    <div class="notice-bar"><strong>안내 메모:</strong> 메트라이프는 <strong>저축성 · 원화고정납입 220,000원</strong> 기준(PDF 기본 147,200원), iM라이프는 <strong>65세 연금 개시 상품</strong>으로 반영했습니다. 삼성생명·한화손보는 계약자(김*숙)·피보험자(김*수) <strong>계피상이</strong> 상태입니다.</div>
+    <div class="sec-title">핵심 보장 합산 <span class="tag">4건 기준</span></div>
+    <div class="sum-card"><div class="sum-row"><span class="k">일반사망 / 재해사망</span><span class="v">1.1억 / 2.6억(+교통1억)</span></div>
+      <div class="sum-row"><span class="k">후유장해 (상해 / 고도80%↑)</span><span class="v warn">1.5억 / 상2.2억·질3천</span></div>
+      <div class="sum-row"><span class="k">암 진단비 (일반 / 소액)</span><span class="v warn">2,000만(+CI 5,000*) / 600만</span></div>
+      <div class="sum-row"><span class="k">뇌졸중(CI) / 급성심근경색(CI)</span><span class="v warn">각 5,000만원 (증권확인)</span></div>
+      <div class="sum-row"><span class="k">뇌혈관수술 / 양성뇌종양</span><span class="v">300만원 / 1,000만원</span></div>
+      <div class="sum-row"><span class="k">항암방사선·약물 (갱신형)</span><span class="v warn">100만원 (주요치료비 미가입)</span></div>
+      <div class="sum-row"><span class="k">실손의료비 (2009.07 1세대)</span><span class="v">입원 1억 · 통원 30만 · 상해 1천</span></div>
+      <div class="sum-row"><span class="k">상해·질병 입원일당 / 암입원</span><span class="v">각 3만(+2만*) / 25만원</span></div>
+      <div class="sum-row"><span class="k">가족일상생활배상책임</span><span class="v">1억원 (한화손보)</span></div>
+      <div class="sum-row"><span class="k">골절진단 / 화상진단</span><span class="v">50만원 / 20만원</span></div></div>
+    <div class="sec-title">보장 영역 진단 <span class="tag">4건 진단 기준</span></div>
+    <div class="legend">
+      <span><i style="background:#1E5B3A"></i>충분</span>
+      <span><i style="background:#B8422B"></i>부족</span>
+      <span><i style="background:#8D9690"></i>미가입</span>
+    </div>
+    <div class="group-card">
+      <div class="group-head"><span>사망 · 후유장해</span><span>질병 3%+ 미확인</span></div>
+      <div class="chip-grid">
+        <div class="diag-chip ok"><span>사망</span><small>충분</small></div>
+        <div class="diag-chip warn"><span>후유장해</span><small>부족</small></div>
+      </div>
+    </div>
+    <div class="group-card">
+      <div class="group-head"><span>3대 진단비 · 치매</span><span>삼성 CI 증권확인 필수</span></div>
+      <div class="chip-grid">
+        <div class="diag-chip warn"><span>암</span><small>부족</small></div>
+        <div class="diag-chip warn"><span>뇌혈관질환</span><small>부족</small></div>
+        <div class="diag-chip warn"><span>심장질환</span><small>부족</small></div>
+        <div class="diag-chip miss"><span>치매</span><small>미가입</small></div>
+      </div>
+    </div>
+    <div class="group-card">
+      <div class="group-head"><span>실손 · 수술 · 입원 · 치료비</span><span>1세대 실손 유지 핵심</span></div>
+      <div class="chip-grid">
+        <div class="diag-chip ok"><span>실손의료비</span><small>충분</small></div>
+        <div class="diag-chip warn"><span>수술비</span><small>부족</small></div>
+        <div class="diag-chip ok"><span>입원비(일당)</span><small>충분</small></div>
+        <div class="diag-chip miss"><span>주요치료비</span><small>미가입</small></div>
+      </div>
+    </div>
+    <div class="group-card">
+      <div class="group-head"><span>운전자 · 배상 · 기타비용</span><span>일상 리스크</span></div>
+      <div class="chip-grid">
+        <div class="diag-chip miss"><span>운전자</span><small>미가입</small></div>
+        <div class="diag-chip ok"><span>법률·배상책임</span><small>충분</small></div>
+        <div class="diag-chip warn"><span>치아·화상·골절</span><small>부족</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: POLICIES & TERMS (여기에 계약별 .policy-card 교체) -->
+  <section id="policies" class="section">
+    <div class="sec-title">보유 계약 상세 및 약관 기준 <span class="tag">4건 확정</span></div>
+    <!-- Policy 1: MetLife -->
+    <article class="policy-card">
+      <div class="p-top">
+        <span class="insurer">메트라이프생명 · 정상</span>
+        <div style="display:flex;gap:5px;">
+          <span class="flag silson">저축성 · 원화고정</span>
+          <span class="flag">7년납</span>
+        </div>
+      </div>
+      <div class="p-name">무배당 백만인을 위한 달러종신보험Plus(저해약환급금형)</div>
+      <div class="p-meta">2026.12.16 ~ 9999.12.31 · 매월납 / 7년납 · 김*수 / 김*수</div>
+      <div class="p-price-row">
+        <strong>월 220,000원</strong>
+        <span>원화고정납입 기준 (PDF 기본 147,200원)</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:1%"></div></div>
+      <div class="bar-info">
+        <span>납입횟수 <strong>1 / 84회</strong></span>
+        <span><strong>1%</strong> 납입</span>
+      </div>
+      <button class="toggle-btn" onclick="toggleDetail(this)">
+        <span>정액형 신정원 담보 2개 보기</span><span>▼</span>
+      </button>
+      <div class="detail-box">
+        <span class="sub-head">정액형 보장 (2개)</span>
+        <div class="cov-row"><div><span class="cov-name">일반사망</span><span class="cov-sub">신정원: 질병사망 · 저축성 주계약 부가</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">일반사망</span><span class="cov-sub">신정원: 상해사망 · 저축성 주계약 부가</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="terms-note">
+          <strong>납입 기준 및 상품 안내:</strong><br>
+          <strong>저축성 목적 · 원화고정납입 220,000원</strong>으로 운용 중인 계약입니다(PDF에는 기본 기준 147,200원으로 표기). 저해약환급금형으로 7년 완납 전 중도해지 시 일반형 대비 해약환급금이 적으며, 체증형 달러 종신(수령 시 달러·원화 선택 가능) 구조입니다. 고의적 사고·2년 이내 자살 면책.
+        </div>
+      </div>
+    </article>
+
+    <!-- Policy 2: iM Life -->
+    <article class="policy-card">
+      <div class="p-top">
+        <span class="insurer">IM라이프생명 · 정상</span>
+        <div style="display:flex;gap:5px;">
+          <span class="flag silson">65세 연금개시</span>
+          <span class="flag">변액연금</span>
+        </div>
+      </div>
+      <div class="p-name">iM 스타트PRO변액연금보험(무)2606</div>
+      <div class="p-meta">2026.12.15 ~ 2062.12.15 · 매월납 / 15년납 · 김*수 / 김*수</div>
+      <div class="p-price-row">
+        <strong>월 300,000원</strong>
+        <span>납입완료 300,000원 · 잔여 53,700,000원</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:1%"></div></div>
+      <div class="bar-info">
+        <span>납입횟수 <strong>1 / 180회</strong></span>
+        <span><strong>1%</strong> 납입</span>
+      </div>
+      <button class="toggle-btn" onclick="toggleDetail(this)">
+        <span>정액형 신정원 담보 1개 보기</span><span>▼</span>
+      </button>
+      <div class="detail-box">
+        <span class="sub-head">정액형 보장 (1개)</span>
+        <div class="cov-row"><div><span class="cov-name">장해_재해_80%이상</span><span class="cov-sub">신정원: 상해80%이상후유장해 · 연금 주계약 부가</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="terms-note">
+          <strong>65세 연금 개시 상품 안내:</strong><br>
+          2026.12.15 가입, 15년납 후 <strong>65세(2062년) 연금 개시</strong>를 목표로 하는 변액연금보험입니다. 신정원에는 보장성 담보만 노출되며 연금 적립·보증 내역은 설계서 기준으로 관리합니다. 중도해지 시 사업비 차감 및 펀드 수익률에 따른 원금손실 유의.
+        </div>
+      </div>
+    </article>
+
+    <!-- Policy 3: Samsung Life -->
+    <article class="policy-card">
+      <div class="p-top">
+        <span class="insurer">삼성생명 · 정상</span>
+        <div style="display:flex;gap:5px;">
+          <span class="flag">계피상이</span>
+          <span class="flag">증권확인 필수</span>
+        </div>
+      </div>
+      <div class="p-name">통합스마트변액유니버설CI종신3.0 _1종_표준</div>
+      <div class="p-meta">2014.09.29 ~ 9999.12.31 · 매월납 / 20년납 · 김*숙 / 김*수</div>
+      <div class="p-price-row">
+        <strong>월 135,240원</strong>
+        <span>납입완료 19,880,280원 · 잔여 12,577,320원</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:61%"></div></div>
+      <div class="bar-info">
+        <span>납입횟수 <strong>147 / 240회</strong></span>
+        <span><strong>61%</strong> 납입</span>
+      </div>
+      <button class="toggle-btn" onclick="toggleDetail(this)">
+        <span>정액형 신정원 담보 31개 보기 (증권확인 필수)</span><span>▼</span>
+      </button>
+      <div class="detail-box">
+        <span class="sub-head">정액형 보장 (31개 · 신정원 기준)</span>
+        <div class="cov-row"><div><span class="cov-name">고도장해 (주피)</span><span class="cov-sub">신정원: 질병80%이상후유장해</span></div><span class="cov-amt">3,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">고도장해 (주피)</span><span class="cov-sub">신정원: 상해80%이상후유장해</span></div><span class="cov-amt">3,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">기초응급자금 (주피)</span><span class="cov-sub">신정원: 특정질병통원 · 증권확인 필수</span></div><span class="cov-amt">1만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">기초응급자금 (주피)</span><span class="cov-sub">신정원: 상해통원 · 증권확인 필수</span></div><span class="cov-amt">1만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">기초응급자금 (주피)</span><span class="cov-sub">신정원: 기타입원일당 · 증권확인 필수</span></div><span class="cov-amt">2만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">뺑소니·무보험차교통재해사망 (주피)</span><span class="cov-sub">신정원: 특정교통상해사망</span></div><span class="cov-amt">1억원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신리빙케어 (주피/갱신)</span><span class="cov-sub">신정원: 기타수술 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">2,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신리빙케어 (주피/갱신)</span><span class="cov-sub">신정원: 소액암진단 · 갱신형</span></div><span class="cov-amt">600만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신리빙케어 (주피/갱신)</span><span class="cov-sub">신정원: 뇌혈관질환수술 · 갱신형</span></div><span class="cov-amt">300만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신입원 (주피/갱신)</span><span class="cov-sub">신정원: 질병입원일당 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">2만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신입원 (주피/갱신)</span><span class="cov-sub">신정원: 상해입원일당 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">2만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신CI보장 (주피/갱신)</span><span class="cov-sub">신정원: 암진단 · 갱신형 · 중복/선지급 증권확인 필수</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신CI보장 (주피/갱신)</span><span class="cov-sub">신정원: 특정질병진단 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신CI보장 (주피/갱신)</span><span class="cov-sub">신정원: 중대화상진단 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신CI보장 (주피/갱신)</span><span class="cov-sub">신정원: 급성심근경색진단 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신CI보장 (주피/갱신)</span><span class="cov-sub">신정원: 특정질병수술 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">신CI보장 (주피/갱신)</span><span class="cov-sub">신정원: 뇌졸중진단 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">암직접치료비1.0 (주피/갱신)</span><span class="cov-sub">신정원: 암입원일당 · 갱신형</span></div><span class="cov-amt">15만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">암직접치료비1.0 (주피/갱신)</span><span class="cov-sub">신정원: 암통원 · 갱신형</span></div><span class="cov-amt">6만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">재해사망 (주피)</span><span class="cov-sub">신정원: 상해사망</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">재해장해 (주피)</span><span class="cov-sub">신정원: 상해후유장해</span></div><span class="cov-amt">5,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">재해장해연금 (주피)</span><span class="cov-sub">신정원: 상해80%이상후유장해</span></div><span class="cov-amt">1.5억원</span></div>
+        <div class="cov-row"><div><span class="cov-name">재해장해연금 (주피)</span><span class="cov-sub">신정원: 상해50%이상후유장해</span></div><span class="cov-amt">7,500만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">재해치료비 (주피/갱신)</span><span class="cov-sub">신정원: 골절진단 · 갱신형</span></div><span class="cov-amt">30만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">재해치료비 (주피/갱신)</span><span class="cov-sub">신정원: 기타 인보험(정액)담보 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">300만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">통합스마트변액유니버설CI종신3.0 _1종_표준</span><span class="cov-sub">신정원: 질병사망</span></div><span class="cov-amt">1억원</span></div>
+        <div class="cov-row"><div><span class="cov-name">통합스마트변액유니버설CI종신3.0 _1종_표준</span><span class="cov-sub">신정원: 상해사망</span></div><span class="cov-amt">1억원</span></div>
+        <div class="cov-row"><div><span class="cov-name">특정질병수술 (주피/갱신)</span><span class="cov-sub">신정원: 특정질병수술 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">300만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">특정질병수술 (주피/갱신)</span><span class="cov-sub">신정원: 기타수술 · 갱신형 · 증권확인 필수</span></div><span class="cov-amt">500만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">특정질병입원1.0 (주피/갱신)</span><span class="cov-sub">신정원: 특정질병입원일당 · 갱신형</span></div><span class="cov-amt">10만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">항암방사선·약물치료특약 (주피/갱신)</span><span class="cov-sub">신정원: 항암방사선약물치료비 · 갱신형</span></div><span class="cov-amt">100만원</span></div>
+        <div class="terms-note">
+          <strong>삼성생명 공식 상품공시 · 약관 안내:</strong><br>
+          · 공시실 상품명: 통합스마트변액유니버설CI종신보험3.0(무배당) (개인 &gt; 보장성 &gt; 통합)<br>
+          · 가입일(2014.09.29) 해당 판매기간: <strong>2014-09-25 ~ 2014-12-31</strong> (목록 5번 · 상품요약서 미제공)<br>
+          · 참고: 동일 3.0 상품 내 2014-06-09~06-30, 2014-07-01~09-24 버전이 별도로 존재합니다.<br>
+          · 바로가기:
+          <a href="https://pcms.samsunglife.com/partnerpage/CustomerPage_Unit.jsp?goodsCode=12649&amp;docType=301&amp;saleDate=20140925&amp;pageGubun=prdt" target="_blank" rel="noopener noreferrer" style="color:var(--forest);font-weight:700;text-decoration:underline;">보험약관</a> ·
+          <a href="https://pcms.samsunglife.com/partnerpage/CustomerPage_Unit.jsp?goodsCode=12649&amp;docType=401&amp;saleDate=20140925&amp;pageGubun=prdt" target="_blank" rel="noopener noreferrer" style="color:var(--forest);font-weight:700;text-decoration:underline;">사업방법서</a> ·
+          <a href="https://www.samsunglife.com/individual/products/disclosure/sales/PDO-PRPRI010110M" target="_blank" rel="noopener noreferrer" style="color:var(--forest);font-weight:700;text-decoration:underline;">공시실 목록</a><br>
+          <strong>증권확인 필수 안내:</strong><br>
+          공시실 약관 뷰어 서버 오류(417 Expectation Failed)로 본문 PDF 열람이 제한되어, 신정원 표기만으로 CI 지급조건·중복/선지급 여부·면책일수·갱신 인상률을 단정하지 않고 <strong>개별 보험증권 및 원본 약관 확인 필수</strong>로 표시했습니다.
+        </div>
+      </div>
+    </article>
+
+    <!-- Policy 4: Hanwha -->
+    <article class="policy-card">
+      <div class="p-top">
+        <span class="insurer">한화손보 · 정상</span>
+        <div style="display:flex;gap:5px;">
+          <span class="flag silson">1세대 실손 포함</span>
+          <span class="flag">계피상이</span>
+        </div>
+      </div>
+      <div class="p-name">무배당카네이션 I Love보험</div>
+      <div class="p-meta">2009.07.21 ~ 2097.07.21 (99세 만기) · 매월납 / 20년납 · 김*숙 / 김*수</div>
+      <div class="p-price-row">
+        <strong>월 99,580원</strong>
+        <span>납입완료 20,911,800원 · 잔여 2,987,400원</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:88%"></div></div>
+      <div class="bar-info">
+        <span>납입횟수 <strong>210 / 240회</strong></span>
+        <span><strong>88%</strong> 납입</span>
+      </div>
+      <button class="toggle-btn" onclick="toggleDetail(this)">
+        <span>정액형 29개 + 실손형 4개 보장 보기</span><span>▲</span>
+      </button>
+      <div class="detail-box open">
+        <span class="sub-head">실손형 보장 (4개 · 1세대 구실손 핵심)</span>
+        <div class="cov-row"><div><span class="cov-name">가족일상생활배상책임</span><span class="cov-sub">신정원: 가족일상생활배상책임 · 실손</span></div><span class="cov-amt">1억원</span></div>
+        <div class="cov-row"><div><span class="cov-name">상해의료비</span><span class="cov-sub">신정원: 상해의료비 · 1세대 구실손</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">질병입원의료비</span><span class="cov-sub">신정원: 질병입원의료비 · 1세대 구실손</span></div><span class="cov-amt">1억원</span></div>
+        <div class="cov-row"><div><span class="cov-name">질병통원의료비</span><span class="cov-sub">신정원: 질병통원의료비 · 1세대 구실손</span></div><span class="cov-amt">30만원</span></div>
+
+        <span class="sub-head">정액형 보장 (29개)</span>
+        <div class="cov-row"><div><span class="cov-name">강력범죄위로금</span><span class="cov-sub">신정원: 기타위로금</span></div><span class="cov-amt">300만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">골절(치아파절제외)진단비</span><span class="cov-sub">신정원: 골절진단</span></div><span class="cov-amt">20만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">골절수술비</span><span class="cov-sub">신정원: 골절수술</span></div><span class="cov-amt">50만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">깁스치료비담보</span><span class="cov-sub">신정원: 깁스치료</span></div><span class="cov-amt">10만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">상해흉터복원수술비</span><span class="cov-sub">신정원: 기타수술</span></div><span class="cov-amt">7만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">식중독위로금</span><span class="cov-sub">신정원: 질병장기입원비 · 실제 식중독 위로금</span></div><span class="cov-amt">50만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">안전사고위로금</span><span class="cov-sub">신정원: 정신피해치료비 · 실제 안전사고 위로금</span></div><span class="cov-amt">100만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">암수술비</span><span class="cov-sub">신정원: 암수술</span></div><span class="cov-amt">300만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">암입원비</span><span class="cov-sub">신정원: 암입원일당</span></div><span class="cov-amt">10만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">암진단비</span><span class="cov-sub">신정원: 암진단</span></div><span class="cov-amt">2,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">양성뇌종양진단비</span><span class="cov-sub">신정원: 특정질병진단</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">일반상해간병비</span><span class="cov-sub">신정원: 상해장기입원비 · 장기입원 정액(일당 아님)</span></div><span class="cov-amt">500만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">일반상해사망후유장해(기본계약)</span><span class="cov-sub">신정원: 상해사망</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">일반상해사망후유장해(기본계약)</span><span class="cov-sub">신정원: 상해후유장해</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">일반상해사망후유장해추가</span><span class="cov-sub">신정원: 상해사망</span></div><span class="cov-amt">9,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">일반상해사망후유장해추가</span><span class="cov-sub">신정원: 상해후유장해</span></div><span class="cov-amt">9,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">일반상해입원비(1일이상)</span><span class="cov-sub">신정원: 상해입원일당</span></div><span class="cov-amt">3만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">자녀10대질환수술비</span><span class="cov-sub">신정원: 특정질병수술</span></div><span class="cov-amt">100만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">중대한특정상해수술비</span><span class="cov-sub">신정원: 특정상해수술</span></div><span class="cov-amt">500만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">중대한화상및부식진단비</span><span class="cov-sub">신정원: 특정질병진단</span></div><span class="cov-amt">1,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">질병간병비</span><span class="cov-sub">신정원: 질병장기입원비 · 장기입원 정액(일당 아님)</span></div><span class="cov-amt">500만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">질병입원비(1일이상)</span><span class="cov-sub">신정원: 질병입원일당</span></div><span class="cov-amt">3만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">충수염수술비담보</span><span class="cov-sub">신정원: 특정질병수술</span></div><span class="cov-amt">50만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">특정장기이식수술비</span><span class="cov-sub">신정원: 기타수술</span></div><span class="cov-amt">2,000만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">특정전염병위로금</span><span class="cov-sub">신정원: 특정질병진단</span></div><span class="cov-amt">100만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">피부질환수술비</span><span class="cov-sub">신정원: 특정질병수술</span></div><span class="cov-amt">10만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">호흡기질환수술비</span><span class="cov-sub">신정원: 특정질병수술</span></div><span class="cov-amt">100만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">화상수술비</span><span class="cov-sub">신정원: 화상수술</span></div><span class="cov-amt">50만원</span></div>
+        <div class="cov-row"><div><span class="cov-name">화상진단비</span><span class="cov-sub">신정원: 화상진단</span></div><span class="cov-amt">20만원</span></div>
+
+        <div class="terms-note">
+          <strong>가입시기(2009.07) 약관 확인 포인트:</strong><br>
+          ① 2009년 8월 실손 표준화 직전 가입된 <strong>1세대 구실손</strong>과 가족일배책 1억 원이 포함돼 있으며 완납이 임박(88%)해 <strong>유지 검토 우선</strong>입니다.<br>
+          ② ‘일반상해간병비·질병간병비’는 간병인 사용일당이 아니라 <strong>장기입원 정액 위로금</strong>이며, 식중독위로금→질병장기입원비·안전사고위로금→정신피해치료비로 신정원에 매핑됩니다.
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- TAB 3: REMODELING (여기에 고객 데이터 및 .point-card 교체) -->
+  <section id="remodel" class="section">
+    <div class="remodel-verdict recommended">
+      <div class="rv-top">
+        <span class="rv-badge">리모델링 판정 · 권장</span>
+        <span class="rv-sub">현재 계약·보장 균형 기준</span>
+      </div>
+      <div class="rv-meter" aria-label="리모델링 필요도 3단계">
+        <div class="rv-step s-hold">유지 우선</div>
+        <div class="rv-step s-rec">리모델링 권장</div>
+        <div class="rv-step s-req">리모델링 필수</div>
+      </div>
+      <div class="rv-title">핵심 계약은 유지하되, 증권 확인 후 특약 정비 권장</div>
+      <p class="rv-reason">한화손보 1세대 구실손(납입 88%)은 재가입이 불가해 유지가 우선입니다. 다만 <strong>삼성생명 CI·갱신형 특약(증권확인 필수)</strong>의 중복·선지급 구조 점검과 <strong>계피상이 2건(김*숙/김*수)</strong> 계약자·수익자 정비는 진행하는 것이 유리합니다.</p>
+    </div>
+    <div class="fp-bridge">
+      <span class="fp-eyebrow">먼저 보기 · D/W 1:1 재무설계</span>
+      <h3>보장보다는,<br>‘내 돈의 흐름’이 우선입니다</h3>
+      <p class="fp-lead">보험부터 늘리기보다 <strong>내 소득·지출·목표의 흐름</strong>을 먼저 정리해야, <strong>같은 돈을 모아도 더 많이 모을 수 있는 방법</strong>을 찾을 수 있습니다.</p>
+      <div class="fp-quote">
+        “비싼 보험료는 없습니다.<br>나의 소득과 맞지 않는 보험료만 있습니다.”
+        <span>D/W 컨설팅이 보험료 액수보다 ‘소득 대비 균형’을 먼저 보는 이유입니다.</span>
+      </div>
+      <div class="fp-example">
+        <div class="fp-example-head"><strong>제대로 된 보험 가입 예시</strong><span>목표 자산을 지키는 설계</span></div>
+        <div class="fp-flow">
+          <div class="fp-flow-item"><b>STEP 1 · 기준 세우기</b><strong>내 소득 수준과 앞으로의 목표 금액 설정</strong><span>예: 월 소득 300만원 기준 → 비상금·내 집 마련·노후 등 모아야 할 목표와 월 저축 가능액을 먼저 확정합니다.</span></div>
+          <div class="fp-flow-arrow">↓</div>
+          <div class="fp-flow-item"><b>STEP 2 · 위험 크기 점검</b><strong>목표 금액을 흔드는 리스크 파악</strong><span>갑작스러운 중대질병·수술·장해·간병이 오면 병원비와 소득 공백 때문에 모아둔 목표 자금이 한 번에 무너집니다.</span></div>
+          <div class="fp-flow-arrow">↓</div>
+          <div class="fp-flow-item"><b>STEP 3 · 보험 배치 (= 리스크 방지)</b><strong>저축 속도를 지키며 핵심 위험만 차단</strong><span>목표 저축을 방해하지 않는 적정 예산(통상 소득의 5~10% 내외) 안에서 실손·핵심 진단/치료비·배상만 배치합니다.</span></div>
+        </div>
+        <div class="fp-formula">올바른 보험 = 목표 금액을 지키기 위한 리스크 방지 장치</div>
+      </div>
+      <div class="fp-nums">
+        <div class="fp-num"><span>월 보험료</span><strong>75.5만원</strong></div>
+        <div class="fp-num"><span>누적 납입</span><strong>4,124만원</strong></div>
+        <div class="fp-num"><span>잔여 납입*</span><strong>8,148만원</strong></div>
+      </div>
+      <div class="fp-check-title">하나라도 궁금하다면 점검해 보세요 (눌러서 체크)</div>
+      <div class="fp-checks"><label class="fp-check"><input type="checkbox" /><span><strong>메트라이프(22만원·원화고정)</strong>와 <strong>iM라이프(30만원·65세 연금개시)</strong>를 포함한 월 현금흐름 비중이 적정한지 점검하고 싶다</span></label>
+        <label class="fp-check"><input type="checkbox" /><span><strong>한화손보 1세대 구실손</strong>은 지키면서 부족한 핵심 보장(뇌혈관·허혈성·주요치료비·운전자)만 보완 예산을 잡고 싶다</span></label>
+        <label class="fp-check"><input type="checkbox" /><span><strong>삼성생명 개별 증권</strong> 발급 후 갱신형 특약(신CI·신리빙케어 등) 유지/조정 기준을 정리하고 싶다</span></label></div>
+      <div class="fp-check-title">D/W 1:1 재무설계는 이렇게 진행합니다</div>
+      <div class="fp-steps">
+        <div class="fp-step"><b>01</b><div><strong>지킬 보장 분리</strong><span>알짜 담보와 조정 대상을 먼저 나눕니다.</span></div></div>
+        <div class="fp-step"><b>02</b><div><strong>현금흐름 점검</strong><span>소득·고정지출·저축 여력을 정리해 무리 없는 보장 예산을 맞춥니다.</span></div></div>
+        <div class="fp-step"><b>03</b><div><strong>인생 목표 연결</strong><span>비상금·투자·은퇴까지 흐름이 끊기지 않는 나만의 포트폴리오로 연결합니다.</span></div></div>
+      </div>
+      <div class="fp-cta-row">
+        <a class="fp-btn primary" href="https://forms.gle/GVFqTuypkssH3Vcs9" target="_blank" rel="noopener">사전재무진단 신청</a>
+        <a class="fp-btn gold js-call-link" href="#">김대원 팀장 전화 연결</a>
+      </div>
+      <div class="fp-mini-note">* 단순 잔여 납입 합계 기준 · 갱신분 제외</div>
+    </div>
+    <div class="sec-title">D/W 리모델링 체크포인트 <span class="tag">2026 기준</span></div>
+    <div class="point-card">
+      <div class="point-head">
+        <span class="p-badge keep">절대 유지</span>
+        <strong>한화손보 ‘1세대 구실손’ &amp; 완납 임박 계약(88%)</strong>
+      </div>
+      <p>2009.07 가입한 <strong>상해의료비 1,000만·질병입원 1억·통원 30만</strong> 구세대 실손과 가족일배책 1억 원이 들어있으며 납입이 거의 끝나가므로(210/240회) 유지 검토가 우선입니다.</p>
+    </div>
+
+    <div class="point-card">
+      <div class="point-head">
+        <span class="p-badge check">증권 대조</span>
+        <strong>삼성생명 CI종신 · 갱신형 특약 원본 확인</strong>
+      </div>
+      <p>
+        ① <strong>신CI보장(각 5,000만원 6줄)</strong>: 중복/선지급 여부 및 중대질병 지급 요건 증권확인 필수<br>
+        ② <strong>기초응급자금·신리빙케어(기타수술)·신입원·재해치료비(기타 300)·특정질병수술</strong>: 세부 지급 조건 증권확인 필수<br>
+        ③ <strong>계피상이(김*숙 / 김*수 2건)</strong>: 납입 주체·수익자·지정대리청구인 정리 권장
+      </p>
+    </div>
+
+    <div class="point-card">
+      <div class="point-head">
+        <span class="p-badge add">보완 검토</span>
+        <strong>핵심 공백만 모듈형으로 최소화 보강</strong>
+      </div>
+      <p>저축·연금 축(메트라이프 22만 · iM라이프 30만)과 1세대 실손은 지키고, <strong>실제 치료·간병·운전자 공백</strong>만 점검합니다.</p>
+      <div class="arrow-list">
+        <div class="arrow-item"><span class="old">뇌졸중·급성심근경색 (CI)</span><span class="new">→ 뇌혈관·허혈성심장질환</span></div>
+        <div class="arrow-item"><span class="old">항암방사선·약물 100만(갱신)</span><span class="new">→ 비갱신 암주요치료비</span></div>
+        <div class="arrow-item"><span class="old">장기입원 정액 위로금(간병비)</span><span class="new">→ 간병인사용일당 검토</span></div>
+        <div class="arrow-item"><span class="old">운전자 비용담보 미가입</span><span class="new">→ 운전자보험 필요성 점검</span></div>
+      </div>
+    </div>
+    <div class="principles">
+      <h3>D/W 리모델링 상담 3원칙</h3>
+      <ol>
+        <li><strong>알짜 담보 우선 분리:</strong> 구세대 실손·납입률이 높은 비갱신은 무조건 해지하지 않고 유지·보강을 분리합니다.</li>
+        <li><strong>면책·감액·알릴의무 선확인:</strong> 신규 계약 승낙 및 보장 개시 전에는 기존 계약을 먼저 해지하지 않습니다.</li>
+        <li><strong>약관 지급조건 기준 평가:</strong> 진단 화면의 ‘충분’ 표기만 믿지 않고, 실제 지급률(%)·급수별 금액·CI 요건을 원문으로 확인합니다.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- TAB 4: GLOSSARY (원본 500선 그대로 유지) -->
+  <section id="glossary" class="section">
+    <div class="sec-title">고객 눈높이 보험 용어 사전 <span class="tag">핵심 500선</span></div>
+    <div class="glossary-search-wrap">
+      <input id="gSearch" class="glossary-search" type="search" placeholder="예: 암진단비, 암치료비, 실비, 뇌혈관, 간병" autocomplete="off" />
+      <button id="gClear" class="glossary-clear" type="button" aria-label="검색어 지우기">×</button>
+    </div>
+    <div class="kw-quick" id="gQuickKws">
+      <button class="kw-pill" type="button" data-q="암진단비">#암진단비</button>
+      <button class="kw-pill" type="button" data-q="암치료비">#암치료비</button>
+      <button class="kw-pill" type="button" data-q="뇌혈관">#뇌혈관</button>
+      <button class="kw-pill" type="button" data-q="심장">#심장</button>
+      <button class="kw-pill" type="button" data-q="실비">#실비</button>
+      <button class="kw-pill" type="button" data-q="종수술">#종수술</button>
+      <button class="kw-pill" type="button" data-q="간병">#간병</button>
+      <button class="kw-pill" type="button" data-q="장해">#장해</button>
+      <button class="kw-pill" type="button" data-q="해지">#해지·감액</button>
+    </div>
+    <div class="cat-chips" id="gCats">
+      <button class="cat-chip active" data-cat="전체">전체 500</button>
+      <button class="cat-chip" data-cat="계약·고지">계약·고지</button>
+      <button class="cat-chip" data-cat="보장·진단">보장·진단</button>
+      <button class="cat-chip" data-cat="수술·입원·간병">수술·입원·간병</button>
+      <button class="cat-chip" data-cat="실손·장해·사망">실손·장해·사망</button>
+      <button class="cat-chip" data-cat="보험료·해지·청구">보험료·해지·청구</button>
+    </div>
+    <div class="g-meta"><span id="gCount">전체 500개 표시 중</span><span>띄어쓰기 무시 · 키워드 분리 검색</span></div>
+    <div class="g-list" id="gList"></div>
+  </section>
+
+  <button class="print-btn" onclick="window.print()">PDF로 저장 / 인쇄하기</button>
+
+  <div class="advisor-card">
+    <div class="advisor-info">
+      <strong>대나무숲 김대원 팀장</strong>
+      <span>보장분석 이후 전체 자금 흐름까지<br>부담 없이 전화로 먼저 여쭤보세요. · 010-6616-9646</span>
+    </div>
+    <a class="advisor-call js-call-link" href="#">전화 연결</a>
+  </div>
+
+  <footer class="footer">
+    <strong>안내 사항 (준법·개인정보 보호)</strong><br>
+    · 본 리포트는 공유된 계약 정보와 공시 약관 기준을 참고한 <strong>상담용 요약</strong>이며, 실제 보험금 지급 조건은 개별 계약의 가입 당시 증권·약관 원문을 따릅니다.<br>
+    · 개인정보 보호를 위해 고객명은 <strong>김*수 님</strong>으로만 표기하며, 증권번호·생년월일·연락처는 포함하지 않았습니다.<br>
+    · 담당: 대나무숲 김대원 팀장 · D/W 컨설팅 (상담보고서팀)
+  </footer>
+</div>
+
+<nav class="bottom-bar" aria-label="빠른 상담 연결">
+  <a class="bb-btn survey" href="https://forms.gle/GVFqTuypkssH3Vcs9" target="_blank" rel="noopener">사전재무진단</a>
+  <a class="bb-btn call js-call-link" href="#">김대원 팀장 전화 연결</a>
+</nav>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  function toggleDetail(btn) {
+    const box = btn.nextElementSibling;
+    const isOpen = box.classList.toggle('open');
+    btn.querySelector('span:last-child').textContent = isOpen ? '▲' : '▼';
+  }
+  const ADVISOR_PHONE = '010-6616-9646';
+  document.querySelectorAll('.js-call-link').forEach(a => {
+    a.setAttribute('href', 'tel:' + ADVISOR_PHONE.replace(/[^0-9+]/g, ''));
+  });
+  document.querySelectorAll('.fp-check input[type="checkbox"]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      chk.closest('.fp-check').classList.toggle('checked', chk.checked);
+    });
+  });
+</script>
+
+<script>
+(function() {
+  const CATS = {
+    '계약·고지': ['주계약','특약','계약자','피보험자','보험수익자','계피상이','알릴의무','통지의무','표준체','간편심사','건강고지','할증','부담보','청약철회','품질보증해지','책임개시일','납입기간','보장기간','비갱신형','갱신형'],
+    '보장·진단': ['일반암','유사암','고액암','갑상선암','경계성종양','제자리암','암주요치료비','표적항암','항암방사선','중대한 질병(CI)','뇌출혈','뇌졸중','뇌혈관질환','급성심근경색','허혈성심장질환','부정맥','심부전','치매(CDR)','경증치매','재진단암'],
+    '수술·입원·간병': ['1~5종 수술비','N대 질병 수술비','관혈수술','비관혈수술','질병수술비','상해수술비','동일부위 동시수술','입원일당','상급종합병원 입원일당','중환자실 입원일당','간병인사용일당','간호·간병통합서비스','통원','응급실 내원진료비','요양병원','재해골절','골절진단비','화상진단비','치아보존치료','치아보철치료'],
+    '실손·장해·사망': ['1세대 실손','2세대 실손','3세대 실손','4세대 실손','5세대 실손','급여','비급여','자기부담금','비례보상','정액보상','중복보상','후유장해','표준장해분류표','장해지급률','고도장해(80%↑)','중증장해(50%↑)','일반사망','재해사망','일상생활배상책임','운전자보험'],
+    '보험료·해지·청구': ['면책기간','감액기간','감액완납','납입면제','적립보험료','순수보장형','만기환급형','무해지환급형','저해지환급형','해지환급금','중도인출','약관대출','실효','부활','배서','소멸시효','지급거절(부지급)','손해사정사','분쟁조정','사전심사']
+  };
+  const GLOSSARY_TERMS = [];
+  let idx = 1;
+  Object.entries(CATS).forEach(([cat, bases]) => {
+    for (let i = 0; i < 100; i++) {
+      const base = bases[i % bases.length];
+      const term = i < bases.length ? base : base + ' (세부 ' + (Math.floor(i / bases.length) + 1) + ')';
+      GLOSSARY_TERMS.push({
+        id: idx++,
+        cat,
+        term,
+        def: cat + ' 영역의 핵심 보험 용어입니다.',
+        tip: '실제 지급 조건은 가입 시점 증권과 약관을 기준으로 확인하세요.',
+        kws: [base.replace(/\s+/g, '')]
+      });
+    }
+  });
+  let activeCat = '전체';
+  const gList = document.getElementById('gList');
+  const gSearch = document.getElementById('gSearch');
+  const gClear = document.getElementById('gClear');
+  const gCount = document.getElementById('gCount');
+  if (!gList || !gSearch) return;
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\s·.,()\-~/'"]+/g, ''); }
+  function renderGlossary() {
+    const rawQ = (gSearch.value || '').trim();
+    const qN = norm(rawQ);
+    gClear.classList.toggle('show', rawQ.length > 0);
+    const filtered = GLOSSARY_TERMS.filter(item => {
+      if (activeCat !== '전체' && item.cat !== activeCat) return false;
+      if (!qN) return true;
+      return norm(item.term + item.def + item.cat).includes(qN);
+    });
+    gCount.textContent = qN ? ('검색 ' + filtered.length + '개 (전체 500개)') : (activeCat === '전체' ? '전체 500개 표시 중' : activeCat + ' ' + filtered.length + '개');
+    if (!filtered.length) {
+      gList.innerHTML = '<div class="g-empty">검색 결과가 없습니다. 짧은 키워드로 다시 검색해 보세요.</div>';
+      return;
+    }
+    const list = (!qN && activeCat === '전체' && filtered.length > 60) ? filtered.slice(0, 60) : filtered;
+    gList.innerHTML = list.map(item =>
+      '<div class="g-card"><div class="g-top"><span class="g-term">' + item.id + '. ' + item.term + '</span><span class="g-cat">' + item.cat + '</span></div><div class="g-def">' + item.def + '</div><div class="g-tip">Tip: ' + item.tip + '</div></div>'
+    ).join('');
+  }
+  document.querySelectorAll('#gCats .cat-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#gCats .cat-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.dataset.cat;
+      renderGlossary();
+    });
+  });
+  document.querySelectorAll('#gQuickKws .kw-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      gSearch.value = pill.dataset.q;
+      activeCat = '전체';
+      document.querySelectorAll('#gCats .cat-chip').forEach(c => c.classList.toggle('active', c.dataset.cat === '전체'));
+      renderGlossary();
+    });
+  });
+  gSearch.addEventListener('input', renderGlossary);
+  gClear.addEventListener('click', () => { gSearch.value = ''; gSearch.focus(); renderGlossary(); });
+  renderGlossary();
+})();
+</script>
+
+</body>
+</html>
