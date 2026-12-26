@@ -911,9 +911,116 @@
     color: var(--bamboo); background: var(--sage-soft); border: none;
     padding: 1.5px 6px; border-radius: 999px; cursor: pointer;
   }
+
+  /* === 4자리 PIN 잠금 화면 (D/W Private Report 양식) === */
+  .hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .lock-btn {
+    border: 1px solid rgba(205, 169, 131, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lock-btn:active { background: rgba(255, 255, 255, 0.16); }
+
+  body.pin-locked { overflow: hidden; height: 100vh; }
+  .pin-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(165deg, #152E1F 0%, #1E3F2B 58%, #264F36 100%);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 18px;
+  }
+  .pin-overlay.hidden { display: none; }
+  .pin-box {
+    width: 100%; max-width: 340px; text-align: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(205, 169, 131, 0.28);
+    border-radius: 22px; padding: 28px 20px 22px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+  }
+  .pin-brand {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 800; color: var(--gold);
+    letter-spacing: 0.4px; margin-bottom: 10px;
+  }
+  .pin-badge {
+    width: 24px; height: 24px; border-radius: 7px;
+    background: var(--gold); color: var(--forest-deep);
+    display: grid; place-items: center; font-size: 9.5px; font-weight: 900;
+  }
+  .pin-title { font-size: 18px; font-weight: 800; margin: 0 0 6px; color: #fff; }
+  .pin-sub { font-size: 12px; color: rgba(255, 255, 255, 0.78); line-height: 1.45; margin: 0 0 18px; }
+  .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 10px; }
+  .pin-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid rgba(205, 169, 131, 0.75);
+    background: transparent; transition: all .14s ease;
+  }
+  .pin-dot.filled { background: var(--gold); border-color: var(--gold); transform: scale(1.08); }
+  .pin-msg { min-height: 18px; font-size: 11.4px; font-weight: 700; color: #FFD2B8; margin-bottom: 12px; }
+  .pin-box.shake { animation: pinShake 0.34s ease; }
+  @keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .pin-key {
+    height: 52px; border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff; font-size: 19px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: background .12s, transform .08s;
+  }
+  .pin-key:active { background: rgba(205, 169, 131, 0.32); transform: scale(0.97); }
+  .pin-key.util { font-size: 12.5px; font-weight: 800; color: var(--gold); background: rgba(255, 255, 255, 0.05); }
+  .pin-foot { margin-top: 14px; font-size: 10.5px; color: rgba(255, 255, 255, 0.58); line-height: 1.4; }
+  @media print { .pin-overlay, .lock-btn { display: none !important; } body.pin-locked { overflow: visible !important; height: auto !important; } }
+
 </style>
 </head>
-<body>
+<body class="pin-locked">
+
+<!-- 4자리 PIN 잠금 화면 -->
+<div class="pin-overlay" id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="pin-box" id="pinBox">
+    <div class="pin-brand"><span class="pin-badge">D/W</span> 대나무숲 김대원 · D/W 컨설팅</div>
+    <h2 class="pin-title" id="pinTitle">성*영 님 전용 리포트</h2>
+    <p class="pin-sub">개인정보 보호를 위해 <strong>비밀번호 4자리</strong>를 입력해 주세요.<br>(기본값: 생일 4자리)</p>
+    <div class="pin-dots" id="pinDots" aria-label="입력된 비밀번호 자리수">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+    <div class="pin-msg" id="pinMsg" role="alert"></div>
+    <div class="pin-pad" aria-label="숫자 키패드">
+      <button type="button" class="pin-key" data-pin="1">1</button>
+      <button type="button" class="pin-key" data-pin="2">2</button>
+      <button type="button" class="pin-key" data-pin="3">3</button>
+      <button type="button" class="pin-key" data-pin="4">4</button>
+      <button type="button" class="pin-key" data-pin="5">5</button>
+      <button type="button" class="pin-key" data-pin="6">6</button>
+      <button type="button" class="pin-key" data-pin="7">7</button>
+      <button type="button" class="pin-key" data-pin="8">8</button>
+      <button type="button" class="pin-key" data-pin="9">9</button>
+      <button type="button" class="pin-key util" data-pin="clear">초기화</button>
+      <button type="button" class="pin-key" data-pin="0">0</button>
+      <button type="button" class="pin-key util" data-pin="back">지우기</button>
+    </div>
+    <div class="pin-foot">비밀번호가 기억나지 않으시면 담당자(김대원 팀장)에게 문의해 주세요.</div>
+  </div>
+</div>
+
 <div class="app">
 
   <!-- HERO -->
@@ -926,7 +1033,10 @@
           <span>DEEP LISTENER - WEALTH MANAGER</span>
         </div>
       </div>
-      <div class="step-pill">7단계 보장분석</div>
+      <div class="hero-right">
+        <div class="step-pill">7단계 보장분석</div>
+        <button type="button" class="lock-btn" id="btnLockReport" aria-label="리포트 다시 잠그기">잠그기</button>
+      </div>
     </div>
     <h1>성*영 님의 보장분석</h1>
     <div class="sub">설계 기준일 2026.12.23 (흥국화재 기준) · <span class="js-asof-label">2026년 12월 기준</span> · 분석 대상 27건</div>
@@ -2530,6 +2640,7 @@
           </div>`;
       }).join('');
     }
+    window.openCovSheet = openSheet;
     function openSheet(key) {
       const info = COVERAGE_BREAKDOWN && COVERAGE_BREAKDOWN[key];
       if (!info) return;
@@ -2568,6 +2679,85 @@
     backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSheet(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   })();
+
+  /* === 4자리 PIN 잠금 화면 로직 (sessionStorage 인증 유지) === */
+  // 비밀번호(생일 4자리 등)를 바꾸시려면 아래 한 줄만 수정하세요. (빈 값 ''이면 잠금 비활성화)
+  const REPORT_PIN = '0201';
+  const PIN_SESSION_KEY = 'dw_cov_pin_syy2612';
+
+  (function initPinLock() {
+    const overlay = document.getElementById('pinLock');
+    const box = document.getElementById('pinBox');
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    const msg = document.getElementById('pinMsg');
+    const lockBtn = document.getElementById('btnLockReport');
+    if (!overlay || !REPORT_PIN || !/^\d{4}$/.test(REPORT_PIN)) {
+      if (overlay) overlay.classList.add('hidden');
+      if (lockBtn) lockBtn.style.display = 'none';
+      document.body.classList.remove('pin-locked');
+      return;
+    }
+
+    let buf = '';
+    function renderDots() {
+      dots.forEach((d, idx) => d.classList.toggle('filled', idx < buf.length));
+    }
+    function unlock() {
+      overlay.classList.add('hidden');
+      document.body.classList.remove('pin-locked');
+      try { sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (e) {}
+    }
+    function lock() {
+      buf = '';
+      renderDots();
+      if (msg) msg.textContent = '';
+      overlay.classList.remove('hidden');
+      document.body.classList.add('pin-locked');
+      try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch (e) {}
+    }
+    function check() {
+      if (buf === REPORT_PIN) {
+        unlock();
+      } else {
+        if (msg) msg.textContent = '비밀번호가 일치하지 않습니다. 다시 입력해 주세요.';
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+        setTimeout(() => { buf = ''; renderDots(); }, 240);
+      }
+    }
+    function pushDigit(ch) {
+      if (buf.length >= 4) return;
+      if (msg) msg.textContent = '';
+      buf += ch;
+      renderDots();
+      if (buf.length === 4) setTimeout(check, 90);
+    }
+
+    document.querySelectorAll('.pin-key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.pin;
+        if (v === 'clear') { buf = ''; renderDots(); if (msg) msg.textContent = ''; }
+        else if (v === 'back') { buf = buf.slice(0, -1); renderDots(); }
+        else if (/^\d$/.test(v)) pushDigit(v);
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (overlay.classList.contains('hidden')) return;
+      if (/^\d$/.test(e.key)) pushDigit(e.key);
+      else if (e.key === 'Backspace') { buf = buf.slice(0, -1); renderDots(); }
+      else if (e.key === 'Escape') { buf = ''; renderDots(); }
+    });
+
+    if (lockBtn) lockBtn.addEventListener('click', lock);
+
+    let authed = false;
+    try { authed = sessionStorage.getItem(PIN_SESSION_KEY) === '1'; } catch (e) {}
+    if (authed) unlock();
+    else lock();
+  })();
+
 </script>
 </body>
 </html>
